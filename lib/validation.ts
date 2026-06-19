@@ -21,6 +21,20 @@ export const normalizeEmail = (value: string) => cleanText(value).toLowerCase();
 
 export const normalizeMobile = (value: string) => value.replace(/\D/g, "").slice(0, 10);
 
+function isValidEmail(value: string) {
+  if (value.length > 254 || value.includes(" ")) return false;
+
+  const parts = value.split("@");
+  if (parts.length !== 2) return false;
+
+  const [local, domain] = parts;
+  if (!local || !domain || domain.length < 3) return false;
+  if (domain.startsWith(".") || domain.endsWith(".")) return false;
+  if (!domain.includes(".")) return false;
+
+  return true;
+}
+
 export function validateRegistrationInput(input: RegistrationInput) {
   const payload: RegistrationInput = {
     name: cleanText(input.name),
@@ -42,7 +56,7 @@ export function validateRegistrationInput(input: RegistrationInput) {
     return { ok: false as const, error: "मोबाइल नंबर 10 अंकों का सही भारतीय नंबर होना चाहिए।" };
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+  if (!isValidEmail(payload.email)) {
     return { ok: false as const, error: "कृपया सही ईमेल पता दर्ज करें।" };
   }
 

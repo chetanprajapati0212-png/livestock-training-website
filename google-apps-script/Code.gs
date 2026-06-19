@@ -61,6 +61,7 @@ function doPost(e) {
       lock.releaseLock();
     }
   } catch (error) {
+    Logger.log(error);
     return jsonResponse(500, {
       success: false,
       message: "तकनीकी समस्या आई। कृपया बाद में पुनः प्रयास करें।",
@@ -109,6 +110,7 @@ function doGet(e) {
       message: "इस पंजीकरण क्रमांक के लिए प्रमाणपत्र उपलब्ध नहीं है।",
     });
   } catch (error) {
+    Logger.log(error);
     return jsonResponse(500, {
       success: false,
       message: "तकनीकी समस्या आई। कृपया बाद में पुनः प्रयास करें।",
@@ -138,7 +140,7 @@ function validateRegistrationPayload(data) {
     return { ok: false, message: "मोबाइल नंबर सही नहीं है।" };
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+  if (!isValidEmail(payload.email)) {
     return { ok: false, message: "ईमेल पता सही नहीं है।" };
   }
 
@@ -147,6 +149,21 @@ function validateRegistrationPayload(data) {
 
 function normalizeMobile(value) {
   return String(value || "").replace(/\D/g, "").slice(0, 10);
+}
+
+function isValidEmail(value) {
+  if (!value || value.length > 254 || value.indexOf(" ") !== -1) return false;
+
+  const parts = value.split("@");
+  if (parts.length !== 2) return false;
+
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || !domain || domain.length < 3) return false;
+  if (domain.indexOf(".") === -1) return false;
+  if (domain.charAt(0) === "." || domain.charAt(domain.length - 1) === ".") return false;
+
+  return true;
 }
 
 function cleanText(value) {
